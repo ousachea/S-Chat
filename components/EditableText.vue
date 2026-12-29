@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
-const props = defineProps<{ item: { id: string; name: string; description: string } }>()
+const props = defineProps<{ item: { id: string; name: string; description: string }; primary?: boolean }>()
 const { textOf, isEdited, saveEdit, resetEdit } = useLibrary()
 
 const editing = ref(false)
@@ -39,7 +39,7 @@ function save() {
   <div v-else>
     <p class="description">{{ textOf(item) }}</p>
     <div class="actions">
-      <CopyButton :text="formatEntry(item.name, textOf(item))" :name="item.name" primary />
+      <CopyButton :text="formatEntry(item.name, textOf(item))" :name="item.name" :primary="primary" />
       <button ref="editButton" type="button" class="button" :aria-label="`Edit ${item.name}`" @click="start">Edit</button>
       <button
         v-if="isEdited(item.id)"
@@ -62,7 +62,7 @@ textarea {
   width: 100%;
   padding: 12px;
   border: 1px solid var(--control);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--page);
   color: inherit;
   font: inherit;

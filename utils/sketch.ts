@@ -343,9 +343,10 @@ export const trouserBands = (c: string): Shape => trim(c, both((s) => `M${s * 8}
 export const pinstripes = (c: string): Shape => ({ ...trim(c, [-28, -21, -14, 14, 21, 28].map((x) => `M${x} 170V284`).join(''), 0.5), opacity: 0.6 })
 export const suspenders = (c: string): Shape => trim(c, both((s) => `M${s * 17} 28Q${s * 26} 70 ${s * 17} 116`), 4)
 export const sideStripes = (c: string, end = 280): Shape => trim(c, both((s) => `M${s * 35} 134L${s * (end > 200 ? 20 : 39)} ${end}`), 3)
-export const briefs = (c: string): Shape[] => [
-  { d: mirror([0, 114], [28, 112], [37, 128, 37, 134], [14, 144, 7, 170], [0, 170]), fill: c },
-  line(c, 'M-29 118Q0 121 29 118'),
+/** `top` is the waistband; a larger number sits lower on the hips. */
+export const briefs = (c: string, top = 114): Shape[] => [
+  { d: mirror([0, top], [28, top - 2], [37, 128, 37, 134], [14, 144, 7, 170], [0, 170]), fill: c },
+  line(c, `M-29 ${top + 4}Q0 ${top + 7} 29 ${top + 4}`),
 ]
 export const epaulettes = (c: string): Shape => trim(c, both((s) => `M${s * 24} 32L${s * 38} 37M${s * 23} 35L${s * 37} 40`), 2)
 export const tie = (c: string): Shape => ({ d: 'M-4 56H4L3 63L7 106L0 114L-7 106L-3 63Z', fill: c, stroke: detail(c), width: 0.7, frontOnly: true })

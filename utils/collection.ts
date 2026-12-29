@@ -1,4 +1,4 @@
-import type { LibraryItem } from '../data/types'
+import type { LibraryItem, PoseDetails } from '../data/types'
 
 export type SortOrder = 'original' | 'alphabetical' | 'favorites'
 
@@ -15,9 +15,10 @@ export function filterItems<T extends LibraryItem>(
   textOf: (item: T) => string,
   isFavorite: (item: T) => boolean,
 ): T[] {
-  const terms = filters.query.toLowerCase().split(/\s+/).filter(Boolean)
+  const plain = (text: string) => text.toLowerCase().replaceAll('’', "'")
+  const terms = plain(filters.query).split(/\s+/).filter(Boolean)
   const found = items.filter((item) => {
-    const haystack = `${item.name} ${textOf(item)}`.toLowerCase()
+    const haystack = plain(`${item.name} ${textOf(item)}`)
     return (
       terms.every((term) => haystack.includes(term)) &&
       (!filters.category || item.category === filters.category) &&
@@ -43,3 +44,7 @@ export const formatList = (
     title.toUpperCase(),
     ...items.map((item, i) => `${item.number ? `${item.number}. ` : ''}${item.name}\n${texts[i]}`),
   ].join('\n\n')
+
+/** A complete prompt for an image tool. */
+export const posePrompt = ({ name, details: d }: { name: string; details: PoseDetails }) =>
+  `An adult fashion model in the "${name}" pose, ${d.body}. Legs: ${d.legs}. Arms: ${d.arms}. Head: ${d.head}. Expression: ${d.expression}. Setting: ${d.setting}. Fully clothed, tasteful fashion editorial styling, soft studio lighting, full-body photography, head-to-toe framing, entire subject visible, no cropping, feet fully visible, centered composition, portrait 2:3 aspect ratio.`

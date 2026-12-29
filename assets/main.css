@@ -1,19 +1,29 @@
 :root {
-  --page: #faf6ef;
-  --surface: #fffdf9;
-  --rose: #f3e6e2;
-  --line: #e6dad1;
-  --control: #96817f;
-  --ink: #2b2023;
-  --muted: #6b595c;
-  --accent: #6e1f35;
+  --page: oklch(97.4% 0.01 82);
+  --surface: oklch(99.4% 0.006 85);
+  --rose: oklch(93.4% 0.015 38);
+  --ink: oklch(25.8% 0.018 0);
+  --muted: oklch(48.3% 0.024 7);
+  --accent: oklch(37.1% 0.112 8);
+  --accent-dark: oklch(31.1% 0.096 7);
+  /* Borders are see-through ink, so they suit any background. */
+  --line: oklch(25.8% 0.018 0 / 0.13);
+  --control: oklch(25.8% 0.018 0 / 0.54);
+  --radius: 6px;
+  --radius-large: 12px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 160ms;
+  --gutter: clamp(16px, 3vw, 40px);
+  --nav-height: 51px;
   --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
   --sans: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
 }
 
 *, ::before, ::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* The page stays still behind an open window. */
+html:has(dialog[open]) { overflow: hidden; }
 
 body {
   margin: 0;
@@ -24,15 +34,20 @@ body {
 }
 
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.25; }
-h1 { font-size: 30px; }
-h2 { font-size: 22px; }
-a { color: var(--accent); }
+p { text-wrap: pretty; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(28px, 24px + 1vw, 38px); }
+h2 { font-size: clamp(20px, 18px + 0.4vw, 24px); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a, button, label, input, select, textarea { touch-action: manipulation; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 40px); }
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 20px; }
+
+.with-icon { display: flex; align-items: center; gap: 0.4em; }
+.with-icon svg { color: var(--accent); }
 
 .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
 .page-head p { max-width: 62ch; margin-top: 6px; color: var(--muted); }
@@ -44,16 +59,25 @@ a { color: var(--accent); }
   min-height: 40px;
   padding: 0 14px;
   border: 1px solid var(--control);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: none;
   color: var(--ink);
   font: inherit;
   font-size: 15px;
   cursor: pointer;
+  transition: background-color var(--fast), border-color var(--fast), scale var(--fast) var(--ease-out);
 }
-.button:hover { background: var(--rose); }
 .button.primary { border-color: var(--accent); background: var(--accent); color: var(--surface); }
-.button.primary:hover { background: #561528; }
+button:active, .button:active, .chip:active { scale: 0.97; }
+button:disabled { opacity: 0.5; cursor: default; }
+@media (hover: hover) {
+  .button:hover { background: var(--rose); }
+  .button.primary:hover { background: var(--accent-dark); }
+}
+
+/* Two icons in one place: the old one blurs away while the new one settles in. */
+.swap { transform-box: fill-box; transform-origin: center; transition: opacity var(--fast), scale 220ms var(--ease-out), filter var(--fast); }
+.swap.away { opacity: 0; scale: 0.6; filter: blur(2px); }
 
 @media (pointer: coarse) {
   .button { min-height: 44px; }
@@ -62,4 +86,14 @@ a { color: var(--accent); }
 .reading section { display: grid; gap: 10px 48px; max-width: 1000px; padding: 28px 0; border-top: 1px solid var(--line); }
 @media (min-width: 800px) {
   .reading section { grid-template-columns: 240px 1fr; }
+}
+
+/* Moving between pages: the old and new page overlap, and an outfit's picture travels from its card to its page. */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+::view-transition-old(root) { animation-duration: 160ms; }
+::view-transition-new(root) { animation-duration: 200ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }

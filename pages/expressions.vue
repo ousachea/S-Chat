@@ -10,7 +10,7 @@ const { filters, results, reset } = useCollection(expressions)
   <div>
     <div class="page-head">
       <h1>Facial Expressions</h1>
-      <CopyButton :text="expressionsText" label="Copy All Expressions" />
+      <CopyButton :text="expressionsText" label="Copy All Expressions" primary />
     </div>
     <CollectionToolbar v-model="filters" noun="expressions" :shown="results.length" :total="expressions.length" no-favorites />
     <div class="grid">

@@ -7,7 +7,7 @@ import type { OutfitBack } from '../data/outfitBacks'
 import type { Sketch } from '../data/outfitSketches'
 import { accessoryFinish, createFabrics, finishOf } from './fabricMaterial'
 import { backDetails, backStraps, detail, fabrics, mannequin, meshKeyhole, type Shape, type Shoe } from './sketch'
-import { createStudio, type Lighting } from './studio'
+import { createStudio } from './studio'
 import { floorBelow, wearAccessory, wearShoe, type LegAt } from './wear'
 
 const BACKGROUND = '#f3e6e2'
@@ -427,26 +427,7 @@ function buildPiece(shapes: Panel[], look: Look, { side = 'both' as 'both' | 'fr
   return { group, surfaceAt }
 }
 
-/** The soft dark patch where feet and shoes meet the floor. */
-function contactShadow(x: number, width: number, depth: number) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 128
-  const pen = canvas.getContext('2d')!
-  const fade = pen.createRadialGradient(64, 64, 4, 64, 64, 64)
-  fade.addColorStop(0, 'rgb(40 26 24 / 0.45)')
-  fade.addColorStop(0.5, 'rgb(40 26 24 / 0.18)')
-  fade.addColorStop(1, 'rgb(40 26 24 / 0)')
-  pen.fillStyle = fade
-  pen.fillRect(0, 0, 128, 128)
-  const map = new THREE.CanvasTexture(canvas)
-  map.colorSpace = THREE.SRGBColorSpace
-  const patch = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }))
-  patch.rotation.x = -Math.PI / 2
-  patch.position.set(x, -138.6, 0)
-  return patch
-}
-
-export type Figure = 'outline' | 'solid' | 'none'
+export type Figure = 'outline' | 'none'
 
 export function createOutfitScene(canvas: HTMLCanvasElement, sketch: Sketch, back: OutfitBack, materials: string[]) {
   const studio = createStudio(canvas)
@@ -544,16 +525,11 @@ export function createOutfitScene(canvas: HTMLCanvasElement, sketch: Sketch, bac
   })
   add(figure)
 
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(700, 64), new THREE.ShadowMaterial({ opacity: 0.22 }))
-  floor.rotation.x = -Math.PI / 2
-  floor.position.y = floorY
-  floor.receiveShadow = true
-  scene.add(floor)
-  const underFeet = contactShadow(0, 78, 64)
-  underFeet.position.set(0, floorY + 0.4, 8)
-  scene.add(underFeet)
-
+  // The view is part of a scrolling page, so a plain wheel scrolls the page. A trackpad pinch arrives as Ctrl and wheel.
+  const letPageScroll = (event: WheelEvent) => { if (!event.ctrlKey) event.stopImmediatePropagation() }
+  canvas.addEventListener('wheel', letPageScroll, { capture: true, passive: true })
   const controls = new OrbitControls(camera, canvas)
+  canvas.style.touchAction = 'pan-y'
   controls.enablePan = false
   controls.minDistance = 160
   controls.maxDistance = 1400
@@ -584,20 +560,41 @@ export function createOutfitScene(canvas: HTMLCanvasElement, sketch: Sketch, bac
       if (!isOpening && !bodyMeshes.has(object)) return
       // Openings are painted on as bare mannequin, so they go when it does.
       if (isOpening) object.visible = mode !== 'none'
-      // For the outline, the body hides what is behind it but is not drawn, so the backdrop shows through.
-      object.material.colorWrite = mode === 'solid'
-      object.renderOrder = mode === 'solid' ? 0 : -1
-      object.castShadow = mode === 'solid' && !isOpening
+      // The body hides what is behind it but is not drawn, so the backdrop shows through.
+      object.material.colorWrite = false
+      object.renderOrder = -1
+      object.castShadow = false
     })
     render()
   }
 
-  function turnTo(degrees: number) {
+  let turning = 0
+  const stopTurning = () => cancelAnimationFrame(turning)
+  controls.addEventListener('start', stopTurning)
+
+  function turnTo(degrees: number, smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    stopTurning()
     const angle = THREE.MathUtils.degToRad(degrees)
-    controls.target.set(0, (top + floorY) / 2 - 2, 0)
-    camera.position.set(Math.sin(angle) * distance, 40, Math.cos(angle) * distance)
-    controls.update()
-    render()
+    const { target } = controls
+    target.set(0, (top + floorY) / 2 - 2, 0)
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(target))
+    const to = new THREE.Spherical().setFromVector3(new THREE.Vector3(Math.sin(angle) * distance, 40, Math.cos(angle) * distance).sub(target))
+    // Go around the shorter way.
+    const turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta))
+    const start = performance.now()
+    const step = (now: number) => {
+      const eased = smooth ? THREE.MathUtils.smoothstep(now - start, 0, 450) : 1
+      const at = new THREE.Spherical(
+        THREE.MathUtils.lerp(from.radius, to.radius, eased),
+        THREE.MathUtils.lerp(from.phi, to.phi, eased),
+        from.theta + turn * eased,
+      )
+      camera.position.setFromSpherical(at).add(target)
+      controls.update()
+      render()
+      if (eased < 1) turning = requestAnimationFrame(step)
+    }
+    step(start)
   }
 
   function resize() {
@@ -609,17 +606,18 @@ export function createOutfitScene(canvas: HTMLCanvasElement, sketch: Sketch, bac
     render()
   }
 
-  studio.setLighting('soft')
   controls.addEventListener('change', render)
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
   showFigure('outline')
-  turnTo(25)
+  turnTo(25, false)
 
   function dispose() {
     observer.disconnect()
+    stopTurning()
     controls.dispose()
+    canvas.removeEventListener('wheel', letPageScroll, { capture: true })
     scene.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return
       object.geometry.dispose()
@@ -633,11 +631,6 @@ export function createOutfitScene(canvas: HTMLCanvasElement, sketch: Sketch, bac
   return {
     turnTo,
     showFigure,
-    setLighting(name: Lighting) {
-      studio.setLighting(name)
-      ink.color.set(name === 'rim' ? '#f3e6e2' : '#4a3138')
-      render()
-    },
     setBlur(on: boolean) {
       studio.setBlur(on)
       render()

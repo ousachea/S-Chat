@@ -30,7 +30,7 @@ const nose = computed(() => (props.pose.facing === 'left' ? -1 : 1))
 </script>
 
 <template>
-  <svg viewBox="0 0 160 100" role="img" :aria-label="`Drawing of the pose ${name}`" stroke-linecap="round" stroke-linejoin="round">
+  <svg :viewBox="pose.view ?? '0 0 160 100'" role="img" :aria-label="`Drawing of the pose ${name}`" stroke-linecap="round" stroke-linejoin="round">
     <path class="floor" d="M12 95H148" />
     <path v-for="d in pose.behind" :key="d" class="prop" :d="d" />
     <g v-for="(parts, i) in far" :key="`far-${i}`" class="far">

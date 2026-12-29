@@ -34,7 +34,7 @@ function save() {
   <dialog ref="dialog" aria-labelledby="add-outfit-title">
     <form @submit.prevent="save">
       <h2 id="add-outfit-title">Add outfit</h2>
-      <label>Name <input v-model="form.name" type="text" required maxlength="80"></label>
+      <label>Name <input v-model="form.name" type="text" enterkeyhint="next" required maxlength="80"></label>
       <label>
         Category
         <select v-model="form.category">
@@ -42,7 +42,7 @@ function save() {
         </select>
       </label>
       <label>Description <textarea v-model="form.description" required rows="8" /></label>
-      <label>Image URL (optional) <input v-model="form.image" type="text" inputmode="url" placeholder="https:// or /images/file.jpg"></label>
+      <label>Image URL (optional) <input v-model="form.image" type="text" inputmode="url" enterkeyhint="done" placeholder="https:// or /images/file.jpg"></label>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <div class="actions">
         <button type="submit" class="button primary">Save outfit</button>
@@ -53,11 +53,17 @@ function save() {
 </template>
 
 <style scoped>
-dialog { width: min(560px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
-dialog::backdrop { background: rgb(43 32 35 / 0.5); }
+dialog { width: min(560px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--surface); color: var(--ink); overscroll-behavior: contain; opacity: 0; scale: 0.97; transition: opacity var(--fast), scale var(--fast), display var(--fast) allow-discrete, overlay var(--fast) allow-discrete; }
+dialog[open] { opacity: 1; scale: 1; transition-duration: 200ms; transition-timing-function: var(--ease-out); }
+dialog::backdrop { background: oklch(25.8% 0.018 0 / 0.5); opacity: 0; transition: inherit; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog[open] { opacity: 0; scale: 0.97; }
+  dialog[open]::backdrop { opacity: 0; }
+}
 form { display: grid; gap: 16px; }
 label { display: grid; gap: 6px; font-size: 15px; }
-input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 6px; background: var(--page); color: inherit; font: inherit; font-size: 16px; }
+input, select, textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--page); color: inherit; font: inherit; font-size: 16px; }
 textarea { resize: vertical; }
 input::placeholder { color: var(--muted); opacity: 1; }
 .error { color: var(--accent); font-weight: 600; }

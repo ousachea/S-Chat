@@ -1,0 +1,8 @@
+{
+  "name": "s-chat-photos",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "s-chat-photos" }],
+  // Pages allowed to use this service. Uploading also needs the UPLOAD_KEY secret.
+  "vars": { "ALLOWED_ORIGINS": "https://ousachea.github.io http://localhost:3000" }
+}

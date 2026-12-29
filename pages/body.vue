@@ -10,7 +10,7 @@ const { bodyText } = useLibrary()
     <div class="page-head">
       <div>
         <h1>Body Reference</h1>
-        <p>Permanent character profile. It stays the same whichever outfit she wears.</p>
+        <p>Permanent character profile. It stays the same whichever outfit you wear.</p>
       </div>
       <CopyButton :text="bodyText" label="Copy Body Reference" primary />
     </div>

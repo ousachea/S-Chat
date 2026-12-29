@@ -50,9 +50,24 @@ export type PoseCategory =
   | 'Sitting Poses'
   | 'Kneeling and Floor Poses'
   | 'Lying-Down Poses'
+  | 'Chair Poses'
+  | 'Table Poses'
+  | 'Additional Seductive Poses'
+
+/** Lowercase phrases, so they read well both in a list and inside the image prompt. */
+export interface PoseDetails {
+  body: string
+  legs: string
+  arms: string
+  head: string
+  expression: string
+  setting: string
+}
 
 export interface Pose extends LibraryItem {
   category: PoseCategory
   image: string
   isFavorite: boolean
+  /** Only poses in the Sexy & Seductive collection have these, and a page of their own. */
+  details?: PoseDetails
 }

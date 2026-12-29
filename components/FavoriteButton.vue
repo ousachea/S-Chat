@@ -13,7 +13,7 @@ const { isFavorite, toggleFavorite } = useLibrary()
     :aria-label="`Favorite ${item.name}`"
     @click="toggleFavorite(item)"
   >
-    <svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+    <svg v-for="paint in ['none', 'currentColor']" :key="paint" class="swap" :class="{ away: isFavorite(item) !== (paint !== 'none') }" viewBox="0 0 20 20" width="18" height="18" :fill="paint" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
       <path d="M10 16.8 3.600 10.500a4 4 0 0 1 5.700-5.700l.7.7.7-.7a4 4 0 0 1 5.700 5.700z" />
     </svg>
   </button>
@@ -33,7 +33,8 @@ const { isFavorite, toggleFavorite } = useLibrary()
   color: var(--accent);
   cursor: pointer;
 }
-.favorite:hover { background: var(--rose); }
-.favorite svg { fill: none; }
-.favorite[aria-pressed='true'] svg { fill: currentColor; }
+.favorite svg { grid-area: 1 / 1; }
+@media (hover: hover) {
+  .favorite:hover { background: var(--rose); }
+}
 </style>

@@ -40,5 +40,5 @@ const rows = computed(() => [
 dl { margin: 20px 0 0; font-size: 14px; line-height: 1.45; }
 dl > div { display: grid; grid-template-columns: 104px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
 dt { color: var(--muted); }
-dd { margin: 0; }
+dd { margin: 0; hyphens: auto; }
 </style>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { Sketch } from '~/data/outfitSketches'
 import type { PoseSketch } from '~/data/poseSketches'
 import type { LibraryItem } from '~/data/types'
 
@@ -7,10 +6,8 @@ withDefaults(
   defineProps<{
     item: LibraryItem
     heading?: 'h2' | 'h3'
-    colors?: { name: string; hex: string }[]
-    sketch?: Sketch
     pose?: PoseSketch
-    /** Outfits and poses have an image area and a favorite button; expressions have neither. */
+    /** Expressions have no image area or favorite button. */
     plain?: boolean
   }>(),
   { heading: 'h2' },
@@ -19,7 +16,7 @@ withDefaults(
 
 <template>
   <article class="card" :data-id="item.id">
-    <ItemImage v-if="!plain" :id="item.id" :sketch="sketch" :pose="pose" :src="item.image" :name="item.name" :number="item.number" :colors="colors" />
+    <ItemImage v-if="!plain" :id="item.id" :pose="pose" :src="item.image" :name="item.name" :number="item.number" />
     <div class="body">
       <header>
         <div>
@@ -29,15 +26,14 @@ withDefaults(
         <FavoriteButton v-if="!plain" :item="item" />
       </header>
       <EditableText :item="item" />
-      <slot />
     </div>
   </article>
 </template>
 
 <style scoped>
-.card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--surface); }
 .body { padding: 20px; }
 header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.meta { color: var(--muted); font-size: 13px; }
+.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .title { margin-top: 2px; font-size: 21px; }
 </style>
