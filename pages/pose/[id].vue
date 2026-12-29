@@ -22,7 +22,7 @@ const rows = [
 
 <template>
   <div>
-    <NuxtLink class="back" :to="{ path: '/poses', hash: `#${id}` }">Back to poses</NuxtLink>
+    <BackLink :id="id" class="back" list="/poses">Back to poses</BackLink>
     <article :data-id="id">
       <div class="visual">
         <ItemImage :id="id" class="picture" full-body :pose="poseSketches[id]" :src="pose.image" :name="pose.name" :number="pose.number" />

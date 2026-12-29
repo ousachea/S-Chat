@@ -48,7 +48,7 @@ async function remove() {
 <template>
   <div v-if="item">
     <div class="bar">
-      <NuxtLink :to="{ path: listPath, hash: `#${id}` }">Back to {{ filters.category || 'all outfits' }}</NuxtLink>
+      <BackLink :id="id" :list="listPath">Back to {{ filters.category || 'all outfits' }}</BackLink>
       <nav aria-label="Outfits">
         <span class="count">{{ position + 1 }} of {{ list.length }}</span>
         <template v-for="step in steps" :key="step.label">
